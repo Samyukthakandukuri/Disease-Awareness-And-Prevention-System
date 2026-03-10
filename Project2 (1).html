@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Awareness Platform</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#e6a8d7,#c8a2ff);
+
+background-size:400% 400%;
+animation: gradientBG 10s ease infinite;
+
+}
+@keyframes gradientBG{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* Pages */
+.page{
+    display:none;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.active{
+    display:flex;
+}
+card{
+background:white;
+padding:35px;
+width:420px;
+border-radius:18px;
+box-shadow:0 20px 40px rgba(0,0,0,0.25);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+h2{
+    text-align:center;
+    color:#0d6efd;
+}
+
+input, select{
+    width:100%;
+    padding:8px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:12px;
+background:linear-gradient(135deg,#ff7e5f,#feb47b);
+color:white;
+border:none;
+border-radius:10px;
+font-weight:600;
+cursor:pointer;
+margin-top:12px;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.result{
+    margin-top:15px;
+    padding:15px;
+    border-radius:8px;
+    display:none;
+    font-size:13px;
+}
+
+.success{
+    background:#d4edda;
+    color:#155724;
+}
+
+.warning{
+    background:#f8d7da;
+    color:#721c24;
+}
+
+.small{
+    font-size:12px;
+    margin-top:10px;
+    color:#555;
+}
+
+/* CHATBOT */
+.chatbot-btn{
+    position:relative;
+    bottom:20px;
+    right:20px;
+    background:#0d6efd;
+    color:white;
+    width:100%
+    height:100vh;
+    border-radius:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:24px;
+    cursor:pointer;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.chatbot-container{
+    position:fixed;
+    bottom:90px;
+    right:20px;
+    width:300px;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+.chat-header{
+    background:linear-gradient(135deg,#36d1dc,#5b86e5);
+    color:white;
+    padding:10px;
+    font-weight:600;
+    display:flex;
+    justify-content:space-between;
+}
+
+.chat-body{
+    height:250px;
+    padding:10px;
+    overflow-y:auto;
+    font-size:13px;
+}
+
+.bot-message{
+    background:#f1f1f1;
+    padding:8px;
+    border-radius:8px;
+    margin-bottom:8px;
+}
+
+.user-message{
+    background:#d4edda;
+    padding:8px;
+    border-radius:8px;
+    margin-bottom:8px;
+    text-align:right;
+}
+
+.chat-footer{
+    display:flex;
+}
+
+.chat-footer input{
+    flex:1;
+    border:none;
+    padding:8px;
+    border-top:1px solid #ccc;
+}
+
+.chat-footer button{
+    width:70px;
+    border:none;
+    background:#43cea2;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="page active" id="loginPage">
+<div class="card">
+<h2>🩺 Health Awareness Platform</h2>
+<h3 style="text-align:center;color:#666;">Login</h3>
+<input type="text" placeholder="Username">
+<input type="password" placeholder="Password">
+<button onclick="showPage('detailsPage')">Login</button>
+</div>
+</div>
+
+<!-- DETAILS PAGE -->
+<div class="page" id="detailsPage">
+<div class="card">
+<h2><i class="fa fa-id-card"></i> Personal Details</h2>
+<input type="text" id="pname" placeholder="Patient Name 👤">
+<input type="number" id="age" placeholder="Age 👤">
+<input type="number" id="height" placeholder="Height (cm) 📏">
+<input type="number" id="weight" placeholder="Weight (kg) ⚖">
+<input type="number" id="sugar" placeholder="Blood Sugar (mg/dL) 🩸">
+<input type="text" id="bp" placeholder="Blood Pressure (120/80) ❤️">
+
+<button onclick="calculateBMI()">Next</button>
+<div id="bmiResult" class="result"></div>
+</div>
+</div>
+
+<!-- LIFESTYLE PAGE -->
+<div class="page" id="lifestylePage">
+<div class="card">
+<h2><i class="fa fa-heartbeat"></i> Lifestyle</h2>
+<label>Exercise regularly?</label>
+<select id="exercise">
+<option value="yes">Yes</option>
+<option value="no">No</option>
+</select>
+
+<label>Do you smoke?</label>
+<select id="smoke">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+
+<label>Diet quality?</label>
+<select id="diet">
+<option value="healthy">Healthy</option>
+<option value="average">Average</option>
+<option value="poor">Poor</option>
+</select>
+
+<button onclick="showSummary()">Get Summary</button>
+</div>
+</div>
+
+<!-- SUMMARY PAGE -->
+<div class="page" id="summaryPage">
+<div class="card">
+<h2><i class="fa fa-notes-medical"></i> Health Summary</h2>
+<div id="summaryResult" class="result"></div>
+<p class="small">
+⚠ Educational Purpose Only. Not a medical diagnosis.
+</p>
+<button onclick="location.reload()">Restart</button>
+</div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-btn" onclick="toggleChat()">💬</div>
+<div class="chatbot-container" id="chatbot" style="display:flex;">
+
+<div class="chat-header">
+Health Assistant 🤖
+<span onclick="toggleChat()" style="cursor:pointer;">✖</span>
+</div>
+
+<div class="chat-body" id="chatBody">
+<div class="bot-message">
+Hello 👋 Ask me about BMI, sugar, BP, diet or exercise.
+</div>
+</div>
+
+<div class="chat-footer">
+<input type="text" id="chatInput" placeholder="Type message...">
+<button onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<script>
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function calculateBMI(){
+let h=document.getElementById("height").value/100;
+let w=document.getElementById("weight").value;
+let bmi=w/(h*h);
+let box=document.getElementById("bmiResult");
+box.style.display="block";
+
+if(bmi<18.5){
+box.className="result warning";
+box.innerHTML="BMI: "+bmi.toFixed(2)+" (Underweight)";
+}
+else if(bmi<25){
+box.className="result success";
+box.innerHTML="BMI: "+bmi.toFixed(2)+" (Normal)";
+}
+else{
+box.className="result warning";
+box.innerHTML="BMI: "+bmi.toFixed(2)+" (Overweight)";
+}
+
+setTimeout(()=>showPage("lifestylePage"),2000);
+}
+
+function showSummary(){
+let sugar=document.getElementById("sugar").value;
+let exercise=document.getElementById("exercise").value;
+let smoke=document.getElementById("smoke").value;
+let diet=document.getElementById("diet").value;
+
+let risk="Low";
+
+if(sugar>140||smoke=="yes"||diet=="poor"){
+risk="High";
+}
+else if(exercise=="no"||diet=="average"){
+risk="Moderate";
+}
+
+let box=document.getElementById("summaryResult");
+box.style.display="block";
+
+if(risk=="Low"){
+box.className="result success";
+box.innerHTML="Overall Risk: LOW ✅ Keep it up!";
+}
+else if(risk=="Moderate"){
+box.className="result warning";
+box.innerHTML="Overall Risk: MODERATE ⚠ Improve lifestyle.";
+}
+else{
+box.className="result warning";
+box.innerHTML="Overall Risk: HIGH ❗ Consult doctor.";
+}
+
+showPage("summaryPage");
+}
+
+/* CHATBOT */
+
+/* disease database */
+
+const diseaseDB=[
+
+{
+name:"Allergy",
+symptoms:["sneezing","itching","rash","runny nose"],
+cause:"Immune system reaction to allergens like dust, pollen, or certain foods.",
+advice:"Take antihistamines and avoid allergens.",
+precaution:"Maintain clean environment and avoid triggers.",
+risk:"Low"
+},
+
+{
+name:"Anemia",
+symptoms:["fatigue","pale skin","weakness","shortness of breath"],
+cause:"Low red blood cells usually due to iron deficiency.",
+advice:"Increase iron intake and consult doctor.",
+precaution:"Eat iron-rich foods like spinach and beans.",
+risk:"Medium"
+},
+
+{
+name:"Arthritis",
+symptoms:["joint pain","joint stiffness","swelling"],
+cause:"Inflammation of joints due to aging, autoimmune disease, or injury.",
+advice:"Consult doctor and perform gentle exercises.",
+precaution:"Maintain healthy weight and regular movement.",
+risk:"Medium"
+},
+
+{
+name:"Bronchitis",
+symptoms:["persistent cough","chest discomfort","mucus"],
+cause:"Inflammation of bronchial tubes usually due to infection or smoking.",
+advice:"Rest and drink warm fluids.",
+precaution:"Avoid smoking and polluted air.",
+risk:"Medium"
+},
+
+
+{
+name:"Tuberculosis",
+symptoms:["persistent cough","weight loss","night sweats","fever"],
+cause:"Bacterial infection caused by Mycobacterium tuberculosis.",
+advice:"Consult doctor and start antibiotic treatment.",
+precaution:"Early detection and proper hygiene.",
+risk:"High"
+},
+
+{
+name:"Sinusitis",
+symptoms:["facial pain","nasal congestion","headache"],
+cause:"Inflammation of sinus cavities due to infection or allergy.",
+advice:"Steam inhalation and medication.",
+precaution:"Avoid cold exposure and allergens.",
+risk:"Low"
+},
+
+{
+name:"Chickenpox",
+symptoms:["itchy rash","fever","fatigue"],
+cause:"Viral infection caused by varicella-zoster virus.",
+advice:"Rest and consult doctor if severe.",
+precaution:"Vaccination and avoid infected individuals.",
+risk:"Medium"
+},
+
+{
+name:"Measles",
+symptoms:["rash","fever","runny nose","red eyes"],
+cause:"Highly contagious viral infection.",
+advice:"Seek medical care.",
+precaution:"Vaccination.",
+risk:"High"
+},
+
+{
+name:"Mumps",
+symptoms:["swollen glands","fever","headache"],
+cause:"Viral infection affecting salivary glands.",
+advice:"Rest and hydration.",
+precaution:"MMR vaccination.",
+risk:"Medium"
+},
+
+{
+name:"Hepatitis",
+symptoms:["yellow skin","fatigue","abdominal pain"],
+cause:"Viral infection affecting the liver.",
+advice:"Consult doctor for medical evaluation.",
+precaution:"Vaccination and safe hygiene practices.",
+risk:"High"
+},
+
+{
+name:"Ulcer",
+symptoms:["burning stomach pain","nausea","bloating"],
+cause:"Damage to stomach lining often due to bacteria or excessive acid.",
+advice:"Consult doctor and avoid spicy food.",
+precaution:"Avoid smoking and alcohol.",
+risk:"Medium"
+},
+
+{
+name:"Acid Reflux",
+symptoms:["heartburn","acid taste","chest burning"],
+cause:"Stomach acid flowing back into the esophagus.",
+advice:"Eat smaller meals and avoid spicy food.",
+precaution:"Avoid lying down after eating.",
+risk:"Low"
+},
+
+{
+name:"Gallstones",
+symptoms:["upper abdominal pain","nausea","vomiting"],
+cause:"Hard deposits of cholesterol forming in the gallbladder.",
+advice:"Consult doctor for medical evaluation.",
+precaution:"Maintain healthy diet and weight.",
+risk:"Medium"
+},
+
+{
+name:"Appendicitis",
+symptoms:["lower right abdominal pain","nausea","fever"],
+cause:"Inflammation of the appendix due to blockage or infection.",
+advice:"Seek emergency medical treatment.",
+precaution:"Early medical checkup for abdominal pain.",
+risk:"High"
+},
+
+{
+name:"UTI",
+symptoms:["burning urination","frequent urination","pelvic pain"],
+cause:"Bacterial infection in the urinary tract.",
+advice:"Drink water and consult doctor for antibiotics.",
+precaution:"Maintain hygiene and stay hydrated.",
+risk:"Medium"
+},
+
+{
+name:"Eye Infection",
+symptoms:["red eyes","itching","eye discharge"],
+cause:"Bacterial or viral infection of the eye.",
+advice:"Consult doctor and avoid touching eyes.",
+precaution:"Maintain eye hygiene.",
+risk:"Low"
+},
+
+{
+name:"Ear Infection",
+symptoms:["ear pain","hearing difficulty","fever"],
+cause:"Bacterial or viral infection in the ear.",
+advice:"Consult doctor for treatment.",
+precaution:"Avoid inserting objects into ears.",
+risk:"Medium"
+},
+
+{
+name:"Eczema",
+symptoms:["dry skin","itching","skin rash"],
+cause:"Inflammatory skin condition triggered by allergens or stress.",
+advice:"Use moisturizers and consult dermatologist.",
+precaution:"Avoid skin irritants.",
+risk:"Low"
+},
+
+{
+name:"Psoriasis",
+symptoms:["red skin patches","scaly skin","itching"],
+cause:"Autoimmune condition causing rapid skin cell growth.",
+advice:"Consult dermatologist for treatment.",
+precaution:"Manage stress and maintain skin care.",
+risk:"Medium"
+},
+
+{
+name:"Pancreatitis",
+symptoms:["upper abdominal pain","vomiting","nausea"],
+cause:"Inflammation of the pancreas often due to alcohol or gallstones.",
+advice:"Seek medical treatment.",
+precaution:"Avoid alcohol and fatty foods.",
+risk:"High"
+},
+
+{
+name:"Fatty Liver",
+symptoms:["abdominal discomfort","fatigue"],
+cause:"Excess fat buildup in the liver due to obesity or alcohol.",
+advice:"Improve diet and consult doctor.",
+precaution:"Exercise regularly and maintain healthy weight.",
+risk:"Medium"
+},
+
+{
+name:"Alzheimer Disease",
+symptoms:["memory loss","confusion","difficulty thinking"],
+cause:"Degenerative brain disease affecting memory cells.",
+advice:"Consult neurologist for treatment.",
+precaution:"Mental exercise and healthy lifestyle.",
+risk:"High"
+},
+
+{
+name:"Parkinson Disease",
+symptoms:["tremors","slow movement","muscle stiffness"],
+cause:"Loss of dopamine-producing brain cells.",
+advice:"Consult neurologist.",
+precaution:"Regular medical monitoring.",
+risk:"High"
+},
+
+{
+name:"Migraine",
+symptoms:["headache","nausea","light sensitivity"],
+cause:"Neurological triggers and stress",
+advice:"Rest in dark room",
+precaution:"Avoid stress and maintain sleep",
+risk:"Low"
+},
+
+{
+name:"Pneumonia",
+symptoms:["fever","chest pain","breathing difficulty"],
+cause:"Lung infection",
+advice:"Seek medical help",
+precaution:"Vaccination",
+risk:"High"
+},
+
+{
+name:"Stroke",
+symptoms:["numbness","speech difficulty"],
+cause:"Blocked blood vessel in brain",
+advice:"Emergency medical help",
+precaution:"Control blood pressure",
+risk:"High"
+},
+
+{
+name:"Food Poisoning",
+symptoms:["vomiting","diarrhea","stomach cramps"],
+cause:"Contaminated food bacteria",
+advice:"Drink ORS and fluids",
+precaution:"Eat hygienic food",
+risk:"Medium"
+},
+
+{
+name:"Diabetes",
+symptoms:["frequent urination","excess thirst","fatigue"],
+cause:"High blood sugar due to insulin problems",
+advice:"Monitor blood sugar",
+precaution:"Exercise and healthy diet",
+risk:"High"
+},
+
+{
+name:"Hypertension",
+symptoms:["high blood pressure","dizziness","headache"],
+cause:"Narrowed arteries and lifestyle factors",
+advice:"Monitor BP",
+precaution:"Reduce salt and stress",
+risk:"High"
+},
+
+{
+name:"Asthma",
+symptoms:["breathlessness","wheezing","cough"],
+cause:"Airway inflammation triggered by allergens",
+advice:"Use inhaler",
+precaution:"Avoid dust and smoke",
+risk:"Medium"
+},
+
+{
+name:"Dengue",
+symptoms:["high fever","joint pain","rash"],
+cause:"Virus transmitted by mosquitoes",
+advice:"Consult doctor immediately",
+precaution:"Avoid mosquito bites",
+risk:"High"
+},
+
+{
+name:"Heart Disease",
+symptoms:["chest pain","shortness of breath"],
+cause:"Blocked arteries",
+advice:"Emergency medical care",
+precaution:"Exercise and avoid smoking",
+risk:"High"
+},
+
+{
+name:"Kidney Stones",
+symptoms:["back pain","blood in urine"],
+cause:"Mineral buildup in kidneys",
+advice:"Consult doctor and hydrate",
+precaution:"Drink enough water",
+risk:"Medium"
+},
+
+{
+name:"Lung Cancer",
+symptoms:["persistent cough","coughing blood","chest pain"],
+cause:"Uncontrolled lung cell growth often from smoking",
+advice:"Consult doctor immediately",
+precaution:"Avoid smoking",
+risk:"High"
+},
+
+{
+name:"Breast Cancer",
+symptoms:["breast lump","breast swelling"],
+cause:"Abnormal breast cell growth",
+advice:"Medical screening",
+precaution:"Regular self examination",
+risk:"High"
+},
+
+{
+name:"Malaria",
+symptoms:["high fever","chills","sweating","headache"],
+cause:"Parasite transmitted through mosquito bites.",
+advice:"Seek medical treatment immediately.",
+precaution:"Use mosquito nets and repellents.",
+risk:"High"
+},
+
+{
+name:"Typhoid",
+symptoms:["high fever","stomach pain","weakness","loss of appetite"],
+cause:"Bacterial infection from contaminated food or water.",
+advice:"Consult doctor and take antibiotics.",
+precaution:"Drink clean water and maintain hygiene.",
+risk:"High"
+},
+
+{
+name:"Gastritis",
+symptoms:["stomach pain","nausea","bloating"],
+cause:"Inflammation of stomach lining often due to infection or spicy foods.",
+advice:"Avoid spicy food and consult doctor.",
+precaution:"Eat balanced meals and avoid alcohol.",
+risk:"Medium"
+},
+
+{
+name:"Constipation",
+symptoms:["difficulty passing stool","abdominal discomfort","bloating"],
+cause:"Low fiber diet or dehydration.",
+advice:"Increase fiber intake and drink water.",
+precaution:"Exercise regularly and eat fruits and vegetables.",
+risk:"Low"
+},
+
+{
+name:"Diarrhea",
+symptoms:["loose stools","stomach cramps","dehydration"],
+cause:"Infection from bacteria, virus, or contaminated food.",
+advice:"Drink ORS and fluids.",
+precaution:"Maintain food hygiene.",
+risk:"Medium"
+},
+
+{
+name:"COVID-19",
+symptoms:["fever","cough","loss of taste","breathing difficulty"],
+cause:"Coronavirus infection.",
+advice:"Isolate and consult doctor.",
+precaution:"Vaccination and wearing masks.",
+risk:"High"
+},
+
+{
+name:"Cholera",
+symptoms:["severe diarrhea","vomiting","dehydration"],
+cause:"Bacterial infection from contaminated water.",
+advice:"Immediate medical treatment and ORS.",
+precaution:"Drink clean water and maintain sanitation.",
+risk:"High"
+},
+
+{
+name:"Liver Cirrhosis",
+symptoms:["fatigue","swelling in legs","yellow skin"],
+cause:"Long term liver damage often from alcohol or hepatitis.",
+advice:"Consult doctor immediately.",
+precaution:"Avoid alcohol and maintain healthy diet.",
+risk:"High"
+},
+
+{
+name:"Skin Infection",
+symptoms:["redness","swelling","itching"],
+cause:"Bacterial or fungal infection on skin.",
+advice:"Use prescribed creams or medicines.",
+precaution:"Maintain skin hygiene.",
+risk:"Low"
+},
+
+{
+name:"Ringworm",
+symptoms:["circular rash","itching","red skin"],
+cause:"Fungal infection of the skin.",
+advice:"Apply antifungal medication.",
+precaution:"Keep skin dry and clean.",
+risk:"Low"
+},
+
+{
+name:"Depression",
+symptoms:["sadness","loss of interest","fatigue"],
+cause:"Mental health disorder due to stress or chemical imbalance.",
+advice:"Seek psychological support.",
+precaution:"Maintain healthy lifestyle and social support.",
+risk:"High"
+},
+
+{
+name:"Anxiety Disorder",
+symptoms:["excess worry","restlessness","rapid heartbeat"],
+cause:"Stress and mental health imbalance.",
+advice:"Consult mental health professional.",
+precaution:"Practice relaxation techniques.",
+risk:"Medium"
+},
+
+{
+name:"Obesity",
+symptoms:["excess body weight","fatigue","joint pain"],
+cause:"High calorie intake and lack of physical activity.",
+advice:"Exercise and balanced diet.",
+precaution:"Maintain healthy lifestyle.",
+risk:"Medium"
+},
+
+{
+name:"Thyroid Disorder",
+symptoms:["weight changes","fatigue","hair loss"],
+cause:"Hormonal imbalance in thyroid gland.",
+advice:"Consult endocrinologist.",
+precaution:"Regular health checkups.",
+risk:"Medium"
+},
+
+{
+name:"Osteoporosis",
+symptoms:["bone pain","fractures","weak bones"],
+cause:"Loss of bone density due to aging or calcium deficiency.",
+advice:"Calcium supplements and medical advice.",
+precaution:"Regular exercise and calcium rich diet.",
+risk:"Medium"
+},
+
+{
+name:"Cervical Cancer",
+symptoms:["pelvic pain","abnormal bleeding"],
+cause:"Human papillomavirus (HPV) infection.",
+advice:"Medical screening required.",
+precaution:"HPV vaccination and regular checkups.",
+risk:"High"
+},
+
+{
+name:"Prostate Cancer",
+symptoms:["difficulty urinating","pelvic discomfort"],
+cause:"Abnormal growth of prostate cells.",
+advice:"Consult doctor for screening.",
+precaution:"Regular health checkups.",
+risk:"High"
+},
+
+{
+name:"Brain Tumor",
+symptoms:["severe headaches","vision problems","seizures"],
+cause:"Abnormal growth of brain cells.",
+advice:"Immediate medical evaluation.",
+precaution:"Early detection through scans.",
+risk:"High"
+},
+
+{
+name:"Leukemia",
+symptoms:["fatigue","frequent infections","easy bleeding"],
+cause:"Cancer affecting blood forming tissues.",
+advice:"Consult oncologist immediately.",
+precaution:"Regular health monitoring.",
+risk:"High"
+},
+
+{
+name:"Common Cold",
+symptoms:["runny nose","sneezing","sore throat","mild fever"],
+cause:"Viral infection affecting the upper respiratory tract.",
+advice:"Rest and drink warm fluids.",
+precaution:"Wash hands frequently and avoid cold exposure.",
+risk:"Low"
+},
+
+{
+name:"Flu",
+symptoms:["high fever","body aches","fatigue","cough"],
+cause:"Influenza virus infection.",
+advice:"Rest and consult doctor if severe.",
+precaution:"Annual flu vaccination and hygiene.",
+risk:"Medium"
+},
+
+{
+name:"Heat Stroke",
+symptoms:["high body temperature","confusion","dizziness"],
+cause:"Prolonged exposure to high temperatures and dehydration.",
+advice:"Move to cool place and seek medical help.",
+precaution:"Stay hydrated and avoid extreme heat.",
+risk:"High"
+},
+
+{
+name:"Hypothermia",
+symptoms:["shivering","slow breathing","confusion"],
+cause:"Exposure to extremely cold temperatures.",
+advice:"Warm the body gradually and seek medical care.",
+precaution:"Wear warm clothing in cold environments.",
+risk:"High"
+},
+
+{
+name:"Dehydration",
+symptoms:["dry mouth","dizziness","dark urine"],
+cause:"Loss of body fluids due to sweating, diarrhea, or vomiting.",
+advice:"Drink water and ORS solution.",
+precaution:"Stay hydrated especially in hot weather.",
+risk:"Medium"
+},
+
+{
+name:"Conjunctivitis",
+symptoms:["red eyes","itching","watery discharge"],
+cause:"Viral or bacterial eye infection.",
+advice:"Use prescribed eye drops.",
+precaution:"Avoid touching eyes and maintain hygiene.",
+risk:"Low"
+},
+
+{
+name:"Laryngitis",
+symptoms:["hoarse voice","sore throat","dry cough"],
+cause:"Inflammation of voice box due to infection or overuse.",
+advice:"Rest your voice and drink warm fluids.",
+precaution:"Avoid smoking and loud speaking.",
+risk:"Low"
+},
+
+{
+name:"Tonsillitis",
+symptoms:["sore throat","difficulty swallowing","fever"],
+cause:"Viral or bacterial infection of tonsils.",
+advice:"Consult doctor for medication.",
+precaution:"Maintain oral hygiene.",
+risk:"Medium"
+},
+
+{
+name:"Gout",
+symptoms:["joint pain","swelling","redness"],
+cause:"Uric acid crystal buildup in joints.",
+advice:"Consult doctor and reduce purine foods.",
+precaution:"Maintain healthy diet and weight.",
+risk:"Medium"
+},
+
+{
+name:"Sciatica",
+symptoms:["lower back pain","leg pain","numbness"],
+cause:"Pressure on sciatic nerve usually due to spinal problems.",
+advice:"Physical therapy and rest.",
+precaution:"Maintain proper posture.",
+risk:"Medium"
+},
+
+{
+name:"Varicose Veins",
+symptoms:["swollen veins","leg pain","heaviness in legs"],
+cause:"Weak or damaged vein valves.",
+advice:"Consult doctor and elevate legs.",
+precaution:"Avoid long standing periods.",
+risk:"Low"
+},
+
+{
+name:"HIV/AIDS",
+symptoms:["weight loss","frequent infections","fever"],
+cause:"Human Immunodeficiency Virus damaging immune system.",
+advice:"Consult doctor for antiretroviral therapy.",
+precaution:"Safe medical practices and protection.",
+risk:"High"
+},
+
+{
+name:"Rabies",
+symptoms:["fever","agitation","difficulty swallowing"],
+cause:"Virus transmitted through animal bites.",
+advice:"Immediate vaccination after bite.",
+precaution:"Avoid contact with stray animals.",
+risk:"High"
+},
+
+{
+name:"Tetanus",
+symptoms:["muscle stiffness","jaw locking","painful spasms"],
+cause:"Bacterial infection from contaminated wounds.",
+advice:"Immediate medical treatment.",
+precaution:"Tetanus vaccination.",
+risk:"High"
+},
+
+{
+name:"Whooping Cough",
+symptoms:["severe cough","breathing difficulty","vomiting after cough"],
+cause:"Bacterial infection of respiratory tract.",
+advice:"Consult doctor for antibiotics.",
+precaution:"Vaccination.",
+risk:"Medium"
+},
+];
+
+
+function toggleChat(){
+let chat=document.getElementById("chatbot");
+chat.style.display=chat.style.display==="flex"?"none":"flex";
+}
+
+function sendMessage(){
+let input=document.getElementById("chatInput");
+let message=input.value.trim().toLowerCase();
+if(message==="") return;
+
+let body=document.getElementById("chatBody");
+
+let user=document.createElement("div");
+user.className="user-message";
+user.innerText=input.value;
+body.appendChild(user);
+
+let bot=document.createElement("div");
+bot.className="bot-message";
+
+if(message.includes("bmi")){
+bot.innerText="BMI normal range is 18.5 - 24.9.";
+}
+else if(message.includes("sugar")){
+bot.innerText="Normal fasting sugar is below 100 mg/dL.";
+}
+else if(message.includes("bp")){
+bot.innerText="Normal BP is around 120/80.";
+}
+else if(message.includes("exercise")){
+bot.innerText="30 minutes daily exercise is recommended.";
+}
+else{
+
+let found=null;
+
+for(let disease of diseaseDB){
+for(let symptom of disease.symptoms){
+
+if(message.includes(symptom)){
+found=disease;
+break;
+}
+
+}
+
+if(found) break;
+}
+
+if(found){
+bot.innerHTML=
+"<b>Possible Condition:</b> "+found.name+"<br>"+
+"<b>Cause:</b> "+found.cause+"<br>"+
+"<b>Advice:</b> "+found.advice+"<br>"+
+"<b>Precaution:</b> "+found.precaution+"<br>"+
+"<b>Risk Level:</b> "+found.risk;
+}
+else{
+bot.innerText="I couldn't match symptoms. Please describe symptoms clearly.";
+}
+
+}
+
+setTimeout(()=>{body.appendChild(bot);body.scrollTop=body.scrollHeight;},500);
+
+input.value="";
+}
+
+</script>
+
+</body>
+</html>
